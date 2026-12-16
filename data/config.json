@@ -7,16 +7,82 @@
     "crunch": "Crunch & Chew"
   },
   "biscuits": [
-    { "id": "dairy-milk", "name": "Dairy Milk", "pack": "smooth", "image": "chocolates/dairy-milk.svg", "emoji": "🍫" },
-    { "id": "caramello", "name": "Caramello", "pack": "smooth", "image": "chocolates/caramello.svg", "emoji": "🍯" },
-    { "id": "caramilk", "name": "Caramilk", "pack": "smooth", "image": "chocolates/caramilk.svg", "emoji": "✨" },
-    { "id": "twirl", "name": "Twirl", "pack": "smooth", "image": "chocolates/twirl.svg", "emoji": "🌀" },
-    { "id": "old-gold", "name": "Old Gold", "pack": "smooth", "image": "chocolates/old-gold.svg", "emoji": "🖤" },
-    { "id": "crunchie", "name": "Crunchie", "pack": "crunch", "image": "chocolates/crunchie.svg", "emoji": "🐝" },
-    { "id": "picnic", "name": "Picnic", "pack": "crunch", "image": "chocolates/picnic.svg", "emoji": "🥜" },
-    { "id": "boost", "name": "Boost", "pack": "crunch", "image": "chocolates/boost.svg", "emoji": "⚡" },
-    { "id": "moro", "name": "Moro", "pack": "crunch", "image": "chocolates/moro.svg", "emoji": "🍮" },
-    { "id": "cherry-ripe", "name": "Cherry Ripe", "pack": "crunch", "image": "chocolates/cherry-ripe.svg", "emoji": "🍒" },
-    { "id": "turkish-delight", "name": "Turkish Delight", "pack": "crunch", "image": "chocolates/turkish-delight.svg", "emoji": "🌹" }
+    {
+      "id": "dairy-milk",
+      "name": "Dairy Milk",
+      "pack": "smooth",
+      "image": "chocolates/dairy-milk.webp",
+      "emoji": "🍫"
+    },
+    {
+      "id": "caramello",
+      "name": "Caramello",
+      "pack": "smooth",
+      "image": "chocolates/caramello.webp",
+      "emoji": "🍯"
+    },
+    {
+      "id": "caramilk",
+      "name": "Caramilk",
+      "pack": "smooth",
+      "image": "chocolates/caramilk.webp",
+      "emoji": "✨"
+    },
+    {
+      "id": "twirl",
+      "name": "Twirl",
+      "pack": "smooth",
+      "image": "chocolates/twirl.webp",
+      "emoji": "🌀"
+    },
+    {
+      "id": "old-gold",
+      "name": "Old Gold",
+      "pack": "smooth",
+      "image": "chocolates/old-gold.webp",
+      "emoji": "🖤"
+    },
+    {
+      "id": "crunchie",
+      "name": "Crunchie",
+      "pack": "crunch",
+      "image": "chocolates/crunchie.webp",
+      "emoji": "🐝"
+    },
+    {
+      "id": "picnic",
+      "name": "Picnic",
+      "pack": "crunch",
+      "image": "chocolates/picnic.webp",
+      "emoji": "🥜"
+    },
+    {
+      "id": "boost",
+      "name": "Boost",
+      "pack": "crunch",
+      "image": "chocolates/boost.webp",
+      "emoji": "⚡"
+    },
+    {
+      "id": "moro",
+      "name": "Moro",
+      "pack": "crunch",
+      "image": "chocolates/moro.webp",
+      "emoji": "🍮"
+    },
+    {
+      "id": "cherry-ripe",
+      "name": "Cherry Ripe",
+      "pack": "crunch",
+      "image": "chocolates/cherry-ripe.webp",
+      "emoji": "🍒"
+    },
+    {
+      "id": "turkish-delight",
+      "name": "Turkish Delight",
+      "pack": "crunch",
+      "image": "chocolates/turkish-delight.webp",
+      "emoji": "🌹"
+    }
   ]
 }
