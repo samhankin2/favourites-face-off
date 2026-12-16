@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120">
+<title>Caramilk</title>
+<defs>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+    <stop offset=".22" stop-color="#fff" stop-opacity=".06"/>
+    <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+  </linearGradient>
+  <clipPath id="body"><rect x="22" y="26" width="316" height="68" rx="6"/></clipPath>
+</defs>
+<g transform="rotate(-3 180 60)">
+  <ellipse cx="182" cy="104" rx="160" ry="6" fill="#2a1638" opacity=".12"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="#b8862f"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="#b8862f"/>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="#e3b257"/>
+  <g clip-path="url(#body)"><path d="M60 31.4 L63.15 40.85 L72.6 44 L63.15 47.15 L60 56.6 L56.85 47.15 L47.4 44 L56.85 40.85 Z" fill="#fff1cf"/><path d="M300 33.8 L304.05 45.95 L316.2 50 L304.05 54.05 L300 66.2 L295.95 54.05 L283.8 50 L295.95 45.95 Z" fill="#fff1cf"/><path d="M92 75 L94.25 81.75 L101 84 L94.25 86.25 L92 93 L89.75 86.25 L83 84 L89.75 81.75 Z" fill="#fff1cf"/><path d="M270 75.2 L272.7 83.3 L280.8 86 L272.7 88.7 L270 96.8 L267.3 88.7 L259.2 86 L267.3 83.3 Z" fill="#fff1cf"/><path d="M320 26.8 L321.8 32.2 L327.2 34 L321.8 35.8 L320 41.2 L318.2 35.8 L312.8 34 L318.2 32.2 Z" fill="#fff1cf"/><rect x="34" y="88" width="292" height="4" fill="#fff1cf" opacity=".7"/></g>
+  <text x="180" y="75.84" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-style="italic" font-size="44" fill="#4b1a7d" stroke="#b8862f" stroke-width="4.0" paint-order="stroke" letter-spacing="-0.5">Caramilk</text>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="url(#sheen)"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="url(#sheen)"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="url(#sheen)"/>
+</g>
+</svg>

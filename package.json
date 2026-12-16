@@ -1,0 +1,13 @@
+{
+  "name": "favourites-face-off",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cadbury Favourites Face-Off — QR scan, rate 11 chocolates out of 10, submit to SQLite",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

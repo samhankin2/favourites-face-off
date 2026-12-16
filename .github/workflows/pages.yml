@@ -1,0 +1,46 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      # The frontend is the public/ folder. The API origin is injected here from the
+      # repository variable API_BASE_URL (Settings > Secrets and variables > Actions >
+      # Variables > API_BASE_URL), so no file edit is needed to point it at the API.
+      # Unset, it defaults to this app's API on the shared VPS.
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp -r public/. _site/
+          printf 'window.ARENA_API_BASE = "%s";\n' '${{ vars.API_BASE_URL || 'https://favourites.152.69.178.242.sslip.io' }}' > _site/api-config.js
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

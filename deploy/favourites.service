@@ -1,0 +1,30 @@
+[Unit]
+Description=Cadbury Favourites Face-Off (API + static frontend)
+Documentation=https://github.com/samhankin2/favourites-face-off
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=favourites
+Group=favourites
+WorkingDirectory=/opt/favourites-face-off
+# Port 3000 belongs to the biscuit arena on the same box.
+Environment=PORT=3001
+Environment=HOST=127.0.0.1
+Environment=DATA_DIR=/var/lib/favourites-face-off
+Environment=CONFIG_DIR=/opt/favourites-face-off/data
+# Optional: put ADMIN_PASSWORD=... in this file (root-only, not in git).
+EnvironmentFile=-/etc/favourites-face-off.env
+ExecStart=/usr/bin/node /opt/favourites-face-off/server.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/favourites-face-off
+
+[Install]
+WantedBy=multi-user.target

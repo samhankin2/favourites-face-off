@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120">
+<title>Dairy Milk</title>
+<defs>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+    <stop offset=".22" stop-color="#fff" stop-opacity=".06"/>
+    <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+  </linearGradient>
+  <clipPath id="body"><rect x="22" y="26" width="316" height="68" rx="6"/></clipPath>
+</defs>
+<g transform="rotate(-3 180 60)">
+  <ellipse cx="182" cy="104" rx="160" ry="6" fill="#2a1638" opacity=".12"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="#2f0f52"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="#2f0f52"/>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="#4b1a7d"/>
+  <g clip-path="url(#body)"><path d="M34 92 C70 70 92 98 128 80 S190 64 214 86 S290 98 326 72 L326 98 L34 98 Z" fill="#ffffff" opacity=".16"/>
+              <path d="M34 98 C80 82 110 102 150 90 S236 80 326 92 L326 98 Z" fill="#ffffff" opacity=".22"/></g>
+  <text x="180" y="74.76" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-style="italic" font-size="41" fill="#ffffff" stroke="#2f0f52" stroke-width="3.7" paint-order="stroke" letter-spacing="-0.5" textLength="236" lengthAdjust="spacingAndGlyphs">Dairy Milk</text>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="url(#sheen)"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="url(#sheen)"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="url(#sheen)"/>
+</g>
+</svg>

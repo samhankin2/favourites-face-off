@@ -1,0 +1,69 @@
+name: Deploy API to Oracle VPS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server.js"
+      - "package.json"
+      - "public/**"
+      - "data/config.json"
+      - "deploy/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: favourites-deploy
+  cancel-in-progress: false
+
+env:
+  # Same VPS as the biscuit arena. Override with the ARENA_HOST repository variable.
+  ARENA_HOST: ${{ vars.ARENA_HOST || '152.69.178.242' }}
+
+jobs:
+  deploy:
+    name: Deploy to Oracle VPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the deploy key is set
+        id: key
+        env:
+          ARENA_SSH_KEY: ${{ secrets.ARENA_SSH_KEY }}
+        run: |
+          if [ -z "$ARENA_SSH_KEY" ]; then
+            echo "::warning::ARENA_SSH_KEY secret is not set yet — skipping the VPS deploy. Add the same key the biscuit-arena repo uses."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy
+        if: steps.key.outputs.ok == 'true'
+        env:
+          ARENA_SSH_KEY: ${{ secrets.ARENA_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$ARENA_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key \
+              -o StrictHostKeyChecking=accept-new \
+              -o IdentitiesOnly=yes \
+              "ubuntu@$ARENA_HOST" \
+              "sudo /usr/local/bin/favourites-deploy"
+
+      - name: Verify public API
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          API="https://favourites.${ARENA_HOST}.sslip.io"
+          for attempt in $(seq 1 10); do
+            if curl -fsS "$API/api/health"; then
+              echo
+              echo "public API healthy at $API"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "public API did not become healthy" >&2
+          exit 1

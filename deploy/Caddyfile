@@ -1,0 +1,16 @@
+# Site block for the Favourites Face-Off API. install-on-vps.sh APPENDS this
+# (with the real IP) to /etc/caddy/Caddyfile, next to the biscuit arena's
+# arena.<ip>.sslip.io block — it never replaces the file.
+
+favourites.152.69.178.242.sslip.io {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:3001
+}

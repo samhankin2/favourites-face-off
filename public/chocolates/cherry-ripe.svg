@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120">
+<title>Cherry Ripe</title>
+<defs>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+    <stop offset=".22" stop-color="#fff" stop-opacity=".06"/>
+    <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+  </linearGradient>
+  <clipPath id="body"><rect x="22" y="26" width="316" height="68" rx="6"/></clipPath>
+</defs>
+<g transform="rotate(-3 180 60)">
+  <ellipse cx="182" cy="104" rx="160" ry="6" fill="#2a1638" opacity=".12"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="#8d0a1f"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="#8d0a1f"/>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="#c8102e"/>
+  <g clip-path="url(#body)"><g><path d="M56 48 Q64 30 80 26 M70 50 Q72 36 80 26" stroke="#2f7d32" stroke-width="3" fill="none"/>
+              <circle cx="54" cy="56" r="10" fill="#6e0016"/><circle cx="72" cy="58" r="10" fill="#6e0016"/>
+              <circle cx="51" cy="53" r="3" fill="#fff" opacity=".5"/><circle cx="69" cy="55" r="3" fill="#fff" opacity=".5"/>
+              <path d="M80 26 Q90 22 94 30 Q86 32 80 26" fill="#3f9a43"/></g>
+              <g transform="translate(236 4)"><path d="M56 48 Q64 30 80 26 M70 50 Q72 36 80 26" stroke="#2f7d32" stroke-width="3" fill="none"/>
+              <circle cx="54" cy="56" r="10" fill="#6e0016"/><circle cx="72" cy="58" r="10" fill="#6e0016"/>
+              <circle cx="51" cy="53" r="3" fill="#fff" opacity=".5"/><circle cx="69" cy="55" r="3" fill="#fff" opacity=".5"/></g>
+              <path d="M34 92 Q180 76 326 92 L326 96 L34 96 Z" fill="#ffffff" opacity=".18"/></g>
+  <text x="180" y="73.32" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-style="italic" font-size="37" fill="#ffffff" stroke="#8d0a1f" stroke-width="3.4" paint-order="stroke" letter-spacing="-0.5" textLength="236" lengthAdjust="spacingAndGlyphs">Cherry Ripe</text>
+  <rect x="22" y="26" width="316" height="68" rx="6" fill="url(#sheen)"/>
+  <polygon points="30,26 8,26 14,33.55555555555556 8,41.111111111111114 14,48.666666666666664 8,56.22222222222222 14,63.77777777777778 8,71.33333333333333 14,78.88888888888889 8,86.44444444444444 14,94 30,94" fill="url(#sheen)"/>
+  <polygon points="330,26 352,26 346,33.55555555555556 352,41.111111111111114 346,48.666666666666664 352,56.22222222222222 346,63.77777777777778 352,71.33333333333333 346,78.88888888888889 352,86.44444444444444 346,94 330,94" fill="url(#sheen)"/>
+</g>
+</svg>
