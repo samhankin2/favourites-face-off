@@ -11,7 +11,7 @@ things being rated `biscuits`; only the names changed.
 | Piece | Where |
 | --- | --- |
 | Phone page (QR points here) | `https://samhankin2.github.io/favourites-face-off/` |
-| Results deck | `https://samhankin2.github.io/favourites-face-off/present.html` |
+| Results deck | `https://samhankin2.github.io/favourites-face-off/present.html` (press N and enter the admin password to show names) |
 | Admin | `https://samhankin2.github.io/favourites-face-off/admin.html` |
 | API | `https://favourites.152.69.178.242.sslip.io` (port 3001 on the arena VPS) |
 
