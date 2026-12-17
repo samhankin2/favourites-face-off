@@ -23,7 +23,8 @@
       <button type="button" id="nav-prev" aria-label="Previous slide">←</button>
       <div class="deck-dots" id="deck-dots"></div>
       <button type="button" id="nav-next" aria-label="Next slide">→</button>
-      <span class="deck-hint">← → move · F fullscreen · R refresh data</span>
+      <button type="button" id="nav-names" class="names-btn" title="Show names (N)">👤 Names</button>
+      <span class="deck-hint">← → move · F fullscreen · R refresh data · N names</span>
     </nav>
 
     <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -35,6 +36,18 @@
         <p id="status-msg">Loading the results…</p>
         <button type="button" id="status-retry" hidden>Try again</button>
       </div>
+    </div>
+
+    <div class="login" id="names-login" hidden>
+      <form class="login-card" id="names-form">
+        <p class="login-mark" aria-hidden="true">👤</p>
+        <h1>Show names</h1>
+        <p>Enter the admin password to put tasters' names on the slides. They stay hidden from everyone else.</p>
+        <input type="password" id="names-pass" autocomplete="current-password" placeholder="Admin password" />
+        <p class="login-error" id="names-error" hidden></p>
+        <button type="submit">Show names</button>
+        <button type="button" class="ghost" id="names-cancel">Cancel</button>
+      </form>
     </div>
 
     <script src="api-config.js"></script>

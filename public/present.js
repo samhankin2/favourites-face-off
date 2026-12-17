@@ -1,7 +1,9 @@
 /* Favourites Face-Off — results deck.
  * Pulls every (anonymised) submission from the public /api/show endpoint and turns it into a slide show.
  * Keys: ← → / space move, F fullscreen, R refresh data. #3 in the URL jumps to slide 3.
- * Names are never shown: tasters appear only as numbers. */
+ * Names are hidden by default: tasters appear as numbers. Press N (or the 👤 button) and enter the
+ * admin password to put names on the slides; they come from the password-protected admin API,
+ * so the public /api/show stays anonymous. */
 (function () {
   "use strict";
 
@@ -53,6 +55,8 @@
     return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / a.length);
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // submission id -> name; only filled after the admin password is entered (press N).
+  let NAMES = null;
 
   function svgEl(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
@@ -128,6 +132,23 @@
       }))
       .sort((a, b) => (a.t || 0) - (b.t || 0) || a.id - b.id);
     subs.forEach((s, i) => (s.no = i + 1));
+    // Labels: a real name when names are switched on, otherwise "Taster #n".
+    const firsts = new Map();
+    for (const s of subs) {
+      const n = NAMES && String(NAMES.get(s.id) || "").trim();
+      s.name = n || null;
+      if (n) firsts.set(n.split(/\s+/)[0].toLowerCase(), (firsts.get(n.split(/\s+/)[0].toLowerCase()) || 0) + 1);
+    }
+    for (const s of subs) {
+      if (!s.name) {
+        s.label = `Taster #${s.no}`;
+        s.short = `#${s.no}`;
+        continue;
+      }
+      const parts = s.name.split(/\s+/);
+      s.label = s.name;
+      s.short = firsts.get(parts[0].toLowerCase()) > 1 && parts[1] ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+    }
 
     for (const b of biscuits) {
       const v = subs.map((s) => s.scores[b.id]).filter((x) => x != null);
@@ -145,10 +166,10 @@
     const comments = [];
     for (const s of subs)
       for (const r of s.ratings)
-        if (r.comment && r.comment.trim()) comments.push({ b: byId.get(r.biscuit_id), score: r.score, text: r.comment.trim(), sub: s.no });
+        if (r.comment && r.comment.trim()) comments.push({ b: byId.get(r.biscuit_id), score: r.score, text: r.comment.trim(), sub: s.no, who: s.label });
 
     const ratingsCount = subs.reduce((a, s) => a + s.ratings.length, 0);
-    return { title: raw.title || "Favourites Face-Off", groups: raw.groups || {}, biscuits, byId, subs, ranked, comments, ratingsCount };
+    return { title: raw.title || "Favourites Face-Off", groups: raw.groups || {}, biscuits, byId, subs, ranked, comments, ratingsCount, named: subs.some((s) => s.name) };
   }
 
   function pearson(M, a, b) {
@@ -632,7 +653,7 @@
       .map((s) => {
         const f = famB.map((b) => s.scores[b.id]).filter((v) => v != null);
         const c = crB.map((b) => s.scores[b.id]).filter((v) => v != null);
-        return f.length && c.length ? { no: s.no, f: mean(f), c: mean(c) } : null;
+        return f.length && c.length ? { no: s.no, short: s.short, label: s.label, f: mean(f), c: mean(c) } : null;
       })
       .filter(Boolean)
       .sort((a, b) => b.c - b.f - (a.c - a.f));
@@ -690,13 +711,13 @@
       const mid = X((t.f + t.c) / 2);
       if (step >= 13) {
         const lab = svgEl("text", { x: L - 14, y: y + 5, "text-anchor": "end", "font-size": clamp(step * 0.6, 11, 15), class: "faint" }, svg);
-        lab.textContent = `#${t.no}`;
+        lab.textContent = t.short;
       }
       const line = svgEl("line", { class: "dumb-line", x1: mid, x2: mid, y1: y, y2: y, stroke: "#c4b4d4", "stroke-width": Math.max(2, r * 0.6), "stroke-linecap": "round", style: `--d:${0.5 + i * 0.04}s` }, svg);
       const df = svgEl("circle", { class: "dumb-dot", cx: mid, cy: y, r, fill: FAMILY, stroke: "#fffcff", "stroke-width": 2, style: `--d:${0.5 + i * 0.04}s` }, svg);
       const dc = svgEl("circle", { class: "dumb-dot", cx: mid, cy: y, r, fill: CREAM, stroke: "#fffcff", "stroke-width": 2, style: `--d:${0.5 + i * 0.04}s` }, svg);
       const hit = svgEl("rect", { x: 0, y: y - step / 2, width: W, height: step, fill: "transparent" }, svg);
-      bindTip(hit, `<strong>Taster #${t.no}</strong><br>${esc(shortA)} ${fmt(t.f)} · ${esc(shortB)} ${fmt(t.c)}<br>${Math.abs(t.c - t.f) <= tie ? "Sitting on the fence" : t.c > t.f ? `Team ${esc(shortB)}` : `Team ${esc(shortA)}`}`);
+      bindTip(hit, `<strong>${esc(t.label)}</strong><br>${esc(shortA)} ${fmt(t.f)} · ${esc(shortB)} ${fmt(t.c)}<br>${Math.abs(t.c - t.f) <= tie ? "Sitting on the fence" : t.c > t.f ? `Team ${esc(shortB)}` : `Team ${esc(shortA)}`}`);
       return { t, mid, line, df, dc };
     });
     return {
@@ -772,7 +793,7 @@
               card.style.setProperty("--c", SCORE[c.score]);
               card.style.setProperty("--r", `${(rand() - 0.5) * 3}deg`);
               card.innerHTML = `${img(c.b)}<p>${esc(c.text)}</p>`;
-              bindTip(card, `<strong>${esc(c.b.name)} · ${c.score}/${SCALE}</strong><br>“${esc(c.text)}”`);
+              bindTip(card, `<strong>${esc(c.b.name)} · ${c.score}/${SCALE}</strong><br>“${esc(c.text)}”<br><span style="opacity:.75">— ${esc(c.who)}</span>`);
               bin.insertBefore(card, bin.querySelector(".plinko-more"));
               // The bin stacks bottom-up, so overflow shows as the top item sitting above the bin's
               // top edge. (scrollHeight is no use here: the drop-in transform inflates it.)
@@ -833,9 +854,9 @@
       if (shrugs.length && list.length % 3 === 2) list.push(shrugs.shift());
       if (!roasts.length && !toasts.length && shrugs.length) list.push(shrugs.shift());
     }
-    for (const sub of M.subs) if (sub.comment) list.push({ general: true, text: sub.comment, sub: sub.no });
+    for (const sub of M.subs) if (sub.comment) list.push({ general: true, text: sub.comment, sub: sub.no, who: sub.label });
 
-    const s = shell("In their own words", "The roast &amp; toast", "Straight from the comment boxes. Anonymous, unedited, occasionally unhinged.");
+    const s = shell("In their own words", "The roast &amp; toast", `Straight from the comment boxes. ${M.named ? "Names and all" : "Anonymous"}, unedited, occasionally unhinged.`);
     if (!list.length) {
       emptyNote(s, "No comments yet.");
       return { el: s };
@@ -859,7 +880,7 @@
       pic.innerHTML = q.general
         ? `<div style="font-size:220px;line-height:1">💬</div>`
         : `${img(q.b)}<div class="bname">${esc(q.b.name)}</div><div class="stars score-badge" style="--c:${SCORE[q.score]}">${q.score}<span class="off">/${SCALE}</span></div>`;
-      main.innerHTML = `<span class="chip" style="--c:${col}">${chip}</span><p class="quote-text"><span class="qt"></span><span class="caret"></span></p><p class="quote-meta">— Taster #${q.sub}${q.general ? "" : `, on ${esc(q.b.name)}`} · ${i + 1} of ${list.length}</p>`;
+      main.innerHTML = `<span class="chip" style="--c:${col}">${chip}</span><p class="quote-text"><span class="qt"></span><span class="caret"></span></p><p class="quote-meta">— ${esc(q.who || `Taster #${q.sub}`)}${q.general ? "" : `, on ${esc(q.b.name)}`} · ${i + 1} of ${list.length}</p>`;
       full = `“${q.text}”`;
       const qt = $(".qt", main);
       const big = full.length > 110;
@@ -979,7 +1000,8 @@
       });
       $(".rc", s).textContent = k;
       const sub = M.subs[k - 1];
-      $(".race-time", s).textContent = sub && sub.t ? sub.t.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : " ";
+      const when = sub && sub.t ? sub.t.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+      $(".race-time", s).textContent = [sub && sub.name ? `${sub.short} just voted` : "", when].filter(Boolean).join(" · ") || " ";
       const L = leaders[k];
       const li = $("img", leaderBox);
       if (L) {
@@ -1073,6 +1095,17 @@
         va: (rand() - 0.5) * 0.3,
         c: cols[Math.floor(rand() * cols.length)],
       }));
+      // a few of the winner's wrappers tumble down with the confetti
+      const pic = new Image();
+      pic.src = R[0].image;
+      const wrappers = Array.from({ length: 16 }, () => ({
+        x: rand() * cv.width,
+        y: -80 - rand() * 500,
+        vy: 2.5 + rand() * 3,
+        a: rand() * Math.PI * 2,
+        va: (rand() - 0.5) * 0.08,
+        sz: 56 + rand() * 40,
+      }));
       const start = performance.now();
       cancelAnimationFrame(raf);
       const frame = (now) => {
@@ -1089,6 +1122,19 @@
           ctx.fillStyle = p.c;
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
+        }
+        if (pic.complete && pic.naturalWidth) {
+          for (const w of wrappers) {
+            w.y += w.vy;
+            w.a += w.va;
+            ctx.save();
+            ctx.translate(w.x, w.y);
+            ctx.rotate(w.a);
+            ctx.globalAlpha = 0.95;
+            const h = (w.sz * pic.naturalHeight) / pic.naturalWidth;
+            ctx.drawImage(pic, -w.sz / 2, -h / 2, w.sz, h);
+            ctx.restore();
+          }
         }
         if (now - start < 5000 && s.classList.contains("active")) raf = requestAnimationFrame(frame);
         else ctx.clearRect(0, 0, cv.width, cv.height);
@@ -1120,8 +1166,220 @@
     };
   }
 
+  // ================================================================ by the numbers
+  function numbersSlide(M) {
+    const s = shell("By the numbers", "The box, in numbers", "");
+    const all = M.subs.flatMap((x) => x.ratings.map((r) => r.score));
+    if (all.length < 3 || M.ranked.length < 2) {
+      emptyNote(s);
+      return { el: s };
+    }
+    const counts = new Array(SCALE + 1).fill(0);
+    for (const v of all) counts[v]++;
+    const mode = ticks().reduce((a, k) => (counts[k] > counts[a] ? k : a), 1);
+    const tops = counts[SCALE];
+    const bottoms = counts[1];
+    const spreadable = M.ranked.filter((b) => b.n >= 3);
+    const pool = spreadable.length >= 2 ? spreadable : M.ranked;
+    const divisive = pool.slice().sort((a, b) => b.sd - a.sd)[0];
+    const unanimous = pool.slice().sort((a, b) => a.sd - b.sd)[0];
+    const gap = M.ranked[0].mean - M.ranked[M.ranked.length - 1].mean;
+    const complete = (M.ratingsCount / (M.subs.length * M.biscuits.length)) * 100;
+    const hours = new Array(24).fill(0);
+    for (const x of M.subs) if (x.t) hours[x.t.getHours()]++;
+    const peakH = hours.indexOf(Math.max(...hours));
+    const peak = M.subs.some((x) => x.t) ? new Date(2000, 0, 1, peakH).toLocaleTimeString(undefined, { hour: "numeric" }) : "–";
+    const pct = (n) => Math.round((n / all.length) * 100);
+    const tile = (cls, big, label, sub) =>
+      `<div class="num-tile ${cls || ""}"><div class="num-big">${big}</div><div class="num-label">${label}</div><div class="num-sub">${sub}</div></div>`;
+    const count = (n, d = 0) => `<span data-n="${n}" data-d="${d}">0</span>`;
+    const chocTile = (b, label, sub) =>
+      `<div class="num-tile choc">${img(b)}<div><div class="num-label">${label}</div><div class="num-name">${esc(b.name)}</div><div class="num-sub">${sub}</div></div></div>`;
+    const maxC = Math.max(1, ...counts);
+    body(s).innerHTML = `
+      <div class="numbers">
+        <div class="num-grid">
+          ${tile("", `${count(mean(all), 1)}<small>/${SCALE}</small>`, "Average score", `across all ${all.length} ratings`)}
+          ${tile("", `${FACE[mode] ? `<em>${FACE[mode]}</em>` : ""}${count(mode)}`, "Most common score", `given ${counts[mode]} times`)}
+          ${tile("hot", count(tops), `Perfect ${SCALE}s`, `${pct(tops)}% of every rating`)}
+          ${tile("cold", count(bottoms), "Rock-bottom 1s", bottoms ? `${pct(bottoms)}% of every rating` : "nobody went that low")}
+          ${chocTile(divisive, "Most divisive", `scores spread ±${fmt(divisive.sd, 1)}`)}
+          ${chocTile(unanimous, "Most agreed on", `scores spread only ±${fmt(unanimous.sd, 1)}`)}
+          ${tile("", count(gap, 1), "Points from first to last", `${esc(M.ranked[0].name)} vs ${esc(M.ranked[M.ranked.length - 1].name)}`)}
+          ${tile("", `${count(complete)}<small>%</small>`, "Of the box rated", `peak voting around ${esc(peak)}`)}
+        </div>
+        <div class="num-hist">${ticks()
+          .map(
+            (k, i) =>
+              `<div class="nh-col" style="--d:${0.6 + i * 0.05}s"><span class="nh-n">${counts[k]}</span><i style="height:${(counts[k] / maxC) * 100}%;background:${SCORE[k]}"></i><span class="nh-k">${k}</span></div>`,
+          )
+          .join("")}</div>
+      </div>`;
+    const wrap = $(".numbers", s);
+    $(".takeaway", s).innerHTML =
+      `The office handed out <strong>${all.length}</strong> scores. The most popular was ${[8, 11, 18].includes(mode) ? "an" : "a"} <strong>${mode}</strong>${FACE[mode] ? ` ${FACE[mode]}` : ""}, and ${tops ? `<strong>${tops}</strong> got a perfect ${SCALE}` : `nobody gave out a perfect ${SCALE}`}.`;
+    return {
+      el: s,
+      enter() {
+        replay(wrap);
+        const nums = [...s.querySelectorAll("[data-n]")];
+        const start = performance.now();
+        const tick = (now) => {
+          const p = clamp((now - start - 300) / 1300, 0, 1);
+          const e = 1 - Math.pow(1 - p, 3);
+          for (const n of nums) n.textContent = (Number(n.dataset.n) * e).toFixed(Number(n.dataset.d));
+          if (p < 1 && s.classList.contains("active")) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+    };
+  }
+
+  // ================================================================ heatmap: every score, every taster
+  function heatSlide(M) {
+    const s = shell("Every score, every taster", "The whole box at a glance", "");
+    const cols = M.ranked;
+    const rows = M.subs
+      .map((x) => ({ x, avg: mean(Object.values(x.scores)) }))
+      .filter((r) => Number.isFinite(r.avg))
+      .sort((a, b) => b.avg - a.avg || a.x.no - b.x.no);
+    if (rows.length < 2 || cols.length < 2) {
+      emptyNote(s);
+      return { el: s };
+    }
+    const W = 1440, H = 600;
+    const labW = M.named ? 150 : 90, avgW = 80, headH = 96;
+    const cw = (W - labW - avgW) / cols.length;
+    const rh = Math.min(30, (H - headH) / rows.length);
+    const svg = svgEl("svg", { class: "chart heat", viewBox: `0 0 ${W} ${H}` });
+    body(s).appendChild(svg);
+    cols.forEach((b, j) => {
+      const cx = labW + cw * (j + 0.5);
+      const im = svgEl("image", { href: b.image, x: cx - 26, y: 0, width: 52, height: 52, preserveAspectRatio: "xMidYMid meet" }, svg);
+      bindTip(im, () => biscuitTip(b));
+      const t = svgEl("text", { x: cx, y: 72, "text-anchor": "middle", "font-size": cw < 110 ? 13 : 15, "font-weight": 700 }, svg);
+      t.textContent = b.name;
+      const a = svgEl("text", { x: cx, y: 88, "text-anchor": "middle", "font-size": 12, class: "muted" }, svg);
+      a.textContent = `avg ${fmt(b.mean, 1)}`;
+    });
+    const ah = svgEl("text", { x: W - avgW / 2, y: 80, "text-anchor": "middle", "font-size": 13, "font-weight": 700, class: "muted" }, svg);
+    ah.textContent = "Their avg";
+    let high = 0, total = 0;
+    rows.forEach((r, i) => {
+      const y = headH + rh * i;
+      if (rh >= 11) {
+        const lab = svgEl("text", { x: labW - 12, y: y + rh / 2 + 4, "text-anchor": "end", "font-size": clamp(rh * 0.6, 10, 15), class: r.x.name ? "" : "faint", "font-weight": r.x.name ? 700 : 400 }, svg);
+        lab.textContent = r.x.short;
+      }
+      cols.forEach((b, j) => {
+        const v = r.x.scores[b.id];
+        const x = labW + cw * j;
+        const d = `${(0.25 + (i + j) * 0.018).toFixed(3)}s`;
+        if (v == null) {
+          svgEl("rect", { class: "hm-cell", x: x + 1.5, y: y + 1.5, width: cw - 3, height: Math.max(1, rh - 3), rx: 4, fill: "#efe6f6", style: `--d:${d}` }, svg);
+          return;
+        }
+        total++;
+        if (v >= SCALE * 0.8) high++;
+        const cell = svgEl("rect", { class: "hm-cell", x: x + 1.5, y: y + 1.5, width: cw - 3, height: Math.max(1, rh - 3), rx: 4, fill: SCORE[v], style: `--d:${d}` }, svg);
+        if (rh >= 16) {
+          const t = svgEl("text", { class: "hm-cell", x: x + cw / 2, y: y + rh / 2 + 4.5, "text-anchor": "middle", "font-size": clamp(rh * 0.5, 10, 14), "font-weight": 700, fill: v > SCALE * 0.6 || v <= SCALE * 0.2 ? "#fff" : "#24123a", style: `--d:${d};pointer-events:none` }, svg);
+          t.textContent = v;
+        }
+        bindTip(cell, `<strong>${esc(r.x.label)}</strong> gave <strong>${esc(b.name)}</strong> ${v}/${SCALE}<br>Room average ${fmt(b.mean, 1)} · ${v - b.mean >= 0 ? "+" : ""}${fmt(v - b.mean, 1)} vs the room`);
+      });
+      if (rh >= 10) {
+        const av = svgEl("text", { x: W - avgW / 2, y: y + rh / 2 + 4, "text-anchor": "middle", "font-size": clamp(rh * 0.55, 10, 15), "font-weight": 800, fill: SCORE[clamp(Math.round(r.avg), 1, SCALE)] }, svg);
+        av.textContent = fmt(r.avg, 1);
+      }
+    });
+    $(".takeaway", s).innerHTML = `One row per taster, from biggest fan down to toughest crowd. <strong>${Math.round((high / Math.max(1, total)) * 100)}%</strong> of all scores were ${Math.ceil(SCALE * 0.8)} or more.`;
+    return {
+      el: s,
+      enter() {
+        replay(svg);
+      },
+    };
+  }
+
+  // ================================================================ taster awards
+  function awardsSlide(M) {
+    const s = shell("The taster awards", "Who's who in the tasting room", "");
+    const minN = Math.max(3, Math.ceil(M.biscuits.length / 3));
+    const T = M.subs
+      .filter((x) => x.ratings.length >= minN)
+      .map((x) => {
+        const v = x.ratings.map((r) => r.score);
+        const off = x.ratings.filter((r) => M.byId.get(r.biscuit_id).n >= 2).map((r) => Math.abs(r.score - M.byId.get(r.biscuit_id).mean));
+        const words = x.ratings.reduce((a, r) => a + (r.comment || "").trim().length, 0) + x.comment.length;
+        return { x, avg: mean(v), sd: sd(v) || 0, lo: Math.min(...v), hi: Math.max(...v), off: off.length ? mean(off) : NaN, tens: v.filter((k) => k === SCALE).length, words };
+      });
+    if (T.length < 3) {
+      emptyNote(s, "The awards need at least three tasters who rated most of the box.");
+      return { el: s };
+    }
+    const best = (key, dir) => T.filter((t) => Number.isFinite(t[key])).sort((a, b) => dir * (a[key] - b[key]) || a.x.no - b.x.no)[0];
+    const harsh = best("avg", 1);
+    const soft = best("avg", -1);
+    const contra = best("off", -1);
+    const whisper = best("off", 1);
+    const coaster = best("sd", -1);
+    const fence = best("sd", 1);
+    const tens = best("tens", -1);
+    const words = best("words", -1);
+    const topPick = (t) => M.byId.get(t.x.ratings.slice().sort((a, b) => b.score - a.score)[0].biscuit_id).name;
+    const awards = [
+      ["🧊", "Harshest critic", harsh, `Averaged just ${fmt(harsh.avg, 1)}. Their best mark, a ${harsh.hi}, went to ${esc(topPick(harsh))}.`],
+      ["🍭", "Softest touch", soft, `Averaged ${fmt(soft.avg, 1)}. Lowest score all day: ${soft.lo}.`],
+      ["🦄", "The contrarian", contra, `Off from the room by ${fmt(contra.off, 1)} points per chocolate.`],
+      ["🎯", "Crowd whisperer", whisper, `Within ${fmt(whisper.off, 1)} of the room, on average.`],
+      ["🎢", "Rollercoaster", coaster, `Scores all the way from ${coaster.lo} to ${coaster.hi}.`],
+      ["😐", "Fence-sitter", fence, fence.lo === fence.hi ? `Gave everything a ${fence.lo}. Every single one.` : `Never strayed outside ${fence.lo} to ${fence.hi}.`],
+      ["🤩", `Perfect-${SCALE} machine`, tens.tens ? tens : null, tens.tens ? `Handed out ${tens.tens} perfect ${SCALE}${tens.tens === 1 ? "" : "s"}.` : `Nobody gave a perfect ${SCALE}. Tough room.`],
+      ["✍️", "Wordsmith", words.words ? words : null, words.words ? `Wrote ${words.words} characters of tasting notes.` : "Nobody left a comment. A quiet office."],
+    ];
+    const tints = ["#4b1a7d", "#c8102e", "#7a3fb0", "#e0a312"];
+    body(s).innerHTML = `<div class="awards">${awards
+      .map(
+        ([icon, title, t, line], i) =>
+          `<div class="award" style="--c:${tints[i % 4]}"><div class="aw-icon">${icon}</div><small>${esc(title)}</small><strong>${t ? esc(t.x.label) : "Nobody"}</strong><span>${line}</span></div>`,
+      )
+      .join("")}</div>`;
+    const cards = [...s.querySelectorAll(".award")];
+    let shown = 0;
+    function setStep(n) {
+      shown = n;
+      cards.forEach((c, i) => c.classList.toggle("show", i < n));
+      const a = awards[n - 1];
+      $(".takeaway", s).innerHTML =
+        n === 0
+          ? `${T.length} tasters rated at least ${minN} chocolates. Time to hand out some trophies…`
+          : `${a[0]} ${esc(a[1])}: <strong>${a[2] ? esc(a[2].x.label) : "nobody"}</strong>`;
+    }
+    return {
+      el: s,
+      enter(fromEnd) {
+        setStep(fromEnd ? cards.length : 0);
+      },
+      next() {
+        if (shown < cards.length) {
+          setStep(shown + 1);
+          return true;
+        }
+        return false;
+      },
+      prev() {
+        if (shown > 0) {
+          setStep(shown - 1);
+          return true;
+        }
+        return false;
+      },
+    };
+  }
+
   // ---------------------------------------------------------------- deck
-  const FACTORIES = [titleSlide, ridgeSlide, scatterSlide, networkSlide, packSlide, plinkoSlide, quoteSlide, raceSlide, podiumSlide];
+  const FACTORIES = [titleSlide, numbersSlide, ridgeSlide, scatterSlide, heatSlide, networkSlide, packSlide, awardsSlide, plinkoSlide, quoteSlide, raceSlide, podiumSlide];
   const stage = $("#stage");
   const dotsEl = $("#deck-dots");
   let slides = [];
@@ -1190,6 +1448,7 @@
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen?.();
     } else if (e.key === "r" || e.key === "R") load(true);
+    else if (e.key === "n" || e.key === "N") toggleNames();
   });
   $("#nav-next").addEventListener("click", next);
   $("#nav-prev").addEventListener("click", prev);
@@ -1244,5 +1503,72 @@
     load(false);
   });
 
-  load(false);
+  // ---------------------------------------------------------------- names (admin only)
+  // Names come from the password-protected admin API, never from /api/show. The password is
+  // kept only for this browser tab (sessionStorage) so a refresh keeps the names on.
+  const NAMES_KEY = "ffo-deck-admin";
+  async function fetchNames(pass) {
+    const res = await fetch(`${API_BASE}/api/admin/submissions`, { headers: { Accept: "application/json", "x-admin-password": pass } });
+    let body = {};
+    try {
+      body = await res.json();
+    } catch (_) {}
+    if (res.status === 401) throw new Error("Wrong password");
+    if (!res.ok || !body.ok) throw new Error(body.error || "Could not load names");
+    return new Map(body.submissions.map((x) => [x.id, x.name]));
+  }
+  function setNamesBtn() {
+    const b = $("#nav-names");
+    b.textContent = NAMES ? "🙈 Hide names" : "👤 Names";
+    b.classList.toggle("on", !!NAMES);
+  }
+  function toggleNames() {
+    if (NAMES) {
+      NAMES = null;
+      try {
+        sessionStorage.removeItem(NAMES_KEY);
+      } catch (_) {}
+      setNamesBtn();
+      load(true);
+      return;
+    }
+    $("#names-error").hidden = true;
+    $("#names-pass").value = "";
+    $("#names-login").hidden = false;
+    $("#names-pass").focus();
+  }
+  $("#nav-names").addEventListener("click", toggleNames);
+  $("#names-cancel").addEventListener("click", () => ($("#names-login").hidden = true));
+  $("#names-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pass = $("#names-pass").value;
+    try {
+      NAMES = await fetchNames(pass);
+      try {
+        sessionStorage.setItem(NAMES_KEY, pass);
+      } catch (_) {}
+      $("#names-login").hidden = true;
+      setNamesBtn();
+      load(true);
+    } catch (err) {
+      $("#names-error").textContent = err.message;
+      $("#names-error").hidden = false;
+    }
+  });
+
+  (async () => {
+    let saved = null;
+    try {
+      saved = sessionStorage.getItem(NAMES_KEY);
+    } catch (_) {}
+    if (saved) {
+      try {
+        NAMES = await fetchNames(saved);
+      } catch (_) {
+        NAMES = null;
+      }
+      setNamesBtn();
+    }
+    load(false);
+  })();
 })();
